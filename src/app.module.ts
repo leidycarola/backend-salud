@@ -1,30 +1,38 @@
 import { Module } from '@nestjs/common';
+import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from './users/entities/user.entity';
-import { Cita } from './citas/entities/cita.entity'; // <--- 1. Importar la entidad Cita
+import { Cita } from './citas/entities/cita.entity';
+import { Examen } from './examenes/entities/examene.entity';
+import { Medicamento } from './medicamentos/entities/medicamento.entity';
+import { SignoVital } from './signos_vitales/entities/signos_vitale.entity';
 import { AuthModule } from './auth/auth.module';
-import { CitasModule } from './citas/citas.module'; // <--- 2. Importar el módulo CitasModule
+import { CitasModule } from './citas/citas.module';
 import { ExamenesModule } from './examenes/examenes.module';
 import { MedicamentosModule } from './medicamentos/medicamentos.module';
 import { SignosVitalesModule } from './signos_vitales/signos_vitales.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
     TypeOrmModule.forRoot({
       type: 'postgres',
-      host: 'localhost',
-      port: 5432,
-      username: 'postgres',
-      password: '123456',
-      database: 'salud_bienestar',
-      entities: [User, Cita], // <--- 3. Agregar Cita aquí junto a User
+      host: process.env.DB_HOST,
+      port: parseInt(process.env.DB_PORT || '5432', 10),
+      username: process.env.DB_USER,
+      password: process.env.DB_PASSWORD,
+      database: process.env.DB_NAME || 'postgres',
+      entities: [User, Cita, Examen, Medicamento, SignoVital],
       synchronize: true,
+      ssl: {
+        rejectUnauthorized: false,
+      },
     }),
     AuthModule,
     CitasModule,
     ExamenesModule,
     MedicamentosModule,
-    SignosVitalesModule, // <--- 4. Agregar CitasModule aquí debajo de AuthModule
+    SignosVitalesModule,
   ],
   controllers: [],
   providers: [],
