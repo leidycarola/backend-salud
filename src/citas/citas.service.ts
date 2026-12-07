@@ -7,19 +7,21 @@ import { Cita } from './entities/cita.entity';
 export class CitasService {
   constructor(
     @InjectRepository(Cita)
-    private citaRepository: Repository<Cita>,
+    private readonly citaRepo: Repository<Cita>,
   ) {}
 
-  async crearCita(data: { especialidad: string; fecha: string; hora: string; doctor: string; userId: number }) {
-    const nuevaCita = this.citaRepository.create(data);
-    return await this.citaRepository.save(nuevaCita);
+  async crearCita(data: Partial<Cita>) {
+    const nueva = this.citaRepo.create(data);
+    return await this.citaRepo.save(nueva);
   }
 
   async obtenerCitasPorUsuario(userId: number) {
-    return await this.citaRepository.find({ where: { userId } });
+    return await this.citaRepo.find({
+      where: { userId } as any,
+    });
   }
 
   async obtenerTodasLasCitas() {
-    return await this.citaRepository.find();
+    return await this.citaRepo.find();
   }
 }

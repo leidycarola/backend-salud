@@ -1,26 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { CreateExameneDto } from './dto/create-examene.dto';
-import { UpdateExameneDto } from './dto/update-examene.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Examen } from './entities/examene.entity';
 
 @Injectable()
 export class ExamenesService {
-  create(createExameneDto: CreateExameneDto) {
-    return 'This action adds a new examene';
+  constructor(
+    @InjectRepository(Examen)
+    private readonly examenRepo: Repository<Examen>,
+  ) {}
+
+  create(data: Partial<Examen>) {
+    const nuevo = this.examenRepo.create(data);
+    return this.examenRepo.save(nuevo);
   }
 
   findAll() {
-    return `This action returns all examenes`;
+    return this.examenRepo.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} examene`;
+    return this.examenRepo.findOneBy({ id });
   }
 
-  update(id: number, updateExameneDto: UpdateExameneDto) {
-    return `This action updates a #${id} examene`;
+  update(id: number, data: Partial<Examen>) {
+    return this.examenRepo.update(id, data);
   }
 
   remove(id: number) {
-    return `This action removes a #${id} examene`;
+    return this.examenRepo.delete(id);
   }
 }

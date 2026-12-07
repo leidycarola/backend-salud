@@ -1,26 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { CreateMedicamentoDto } from './dto/create-medicamento.dto';
-import { UpdateMedicamentoDto } from './dto/update-medicamento.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Medicamento } from './entities/medicamento.entity';
 
 @Injectable()
 export class MedicamentosService {
-  create(createMedicamentoDto: CreateMedicamentoDto) {
-    return 'This action adds a new medicamento';
+  constructor(
+    @InjectRepository(Medicamento)
+    private readonly medicamentoRepo: Repository<Medicamento>,
+  ) {}
+
+  create(data: Partial<Medicamento>) {
+    const nuevo = this.medicamentoRepo.create(data);
+    return this.medicamentoRepo.save(nuevo);
   }
 
   findAll() {
-    return `This action returns all medicamentos`;
+    return this.medicamentoRepo.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} medicamento`;
+    return this.medicamentoRepo.findOneBy({ id });
   }
 
-  update(id: number, updateMedicamentoDto: UpdateMedicamentoDto) {
-    return `This action updates a #${id} medicamento`;
+  update(id: number, data: Partial<Medicamento>) {
+    return this.medicamentoRepo.update(id, data);
   }
 
   remove(id: number) {
-    return `This action removes a #${id} medicamento`;
+    return this.medicamentoRepo.delete(id);
   }
 }

@@ -11,6 +11,9 @@ import { CitasModule } from './citas/citas.module';
 import { ExamenesModule } from './examenes/examenes.module';
 import { MedicamentosModule } from './medicamentos/medicamentos.module';
 import { SignosVitalesModule } from './signos_vitales/signos_vitales.module';
+import { UsersService } from './users/users.service';
+import { UsersController } from './users/users.controller';
+import { UsersModule } from './users/users.module';
 
 @Module({
   imports: [
@@ -33,8 +36,9 @@ import { SignosVitalesModule } from './signos_vitales/signos_vitales.module';
     ExamenesModule,
     MedicamentosModule,
     SignosVitalesModule,
+    UsersModule,
   ],
-  controllers: [],
-  providers: [],
+  controllers: [UsersController],
+  providers: [UsersService],
 })
 export class AppModule {}

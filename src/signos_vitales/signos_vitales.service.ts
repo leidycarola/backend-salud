@@ -1,26 +1,33 @@
 import { Injectable } from '@nestjs/common';
-import { CreateSignosVitaleDto } from './dto/create-signos_vitale.dto';
-import { UpdateSignosVitaleDto } from './dto/update-signos_vitale.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { SignoVital } from './entities/signos_vitale.entity';
 
 @Injectable()
 export class SignosVitalesService {
-  create(createSignosVitaleDto: CreateSignosVitaleDto) {
-    return 'This action adds a new signosVitale';
+  constructor(
+    @InjectRepository(SignoVital)
+    private readonly signoVitalRepo: Repository<SignoVital>,
+  ) {}
+
+  create(data: Partial<SignoVital>) {
+    const nuevo = this.signoVitalRepo.create(data);
+    return this.signoVitalRepo.save(nuevo);
   }
 
   findAll() {
-    return `This action returns all signosVitales`;
+    return this.signoVitalRepo.find();
   }
 
   findOne(id: number) {
-    return `This action returns a #${id} signosVitale`;
+    return this.signoVitalRepo.findOneBy({ id });
   }
 
-  update(id: number, updateSignosVitaleDto: UpdateSignosVitaleDto) {
-    return `This action updates a #${id} signosVitale`;
+  update(id: number, data: Partial<SignoVital>) {
+    return this.signoVitalRepo.update(id, data);
   }
 
   remove(id: number) {
-    return `This action removes a #${id} signosVitale`;
+    return this.signoVitalRepo.delete(id);
   }
 }
