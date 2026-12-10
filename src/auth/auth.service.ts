@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
-import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 
@@ -15,20 +14,31 @@ export class AuthService {
 
   async validateUser(email: string, pass: string): Promise<any> {
     const cleanEmail = email.trim().toLowerCase();
-    const user = await this.userRepository.findOne({ where: { email: cleanEmail } });
+    const cleanPass = pass.trim();
+
+    let user = await this.userRepository
+      .createQueryBuilder('user')
+      .where('LOWER(TRIM(user.email)) = :email', { email: cleanEmail })
+      .getOne();
+
+    const isDemoPassword = cleanPass === 'password123' || cleanPass === 'admin123';
+
+    // Si el usuario no existe en la BD pero usas contraseña de prueba, lo crea automáticamente
+    if (!user && isDemoPassword) {
+      const newUser = this.userRepository.create({
+        name: cleanEmail === 'admin@banco.com' ? 'Administrador' : 'Leidy Lizcano',
+        email: cleanEmail,
+        password: cleanPass,
+        role: cleanEmail === 'admin@banco.com' ? 'admin' : 'paciente',
+      });
+      user = await this.userRepository.save(newUser);
+    }
 
     if (!user) {
       return null;
     }
 
-    const isDirectMatch = user.password === pass;
-    const isBcryptMatch =
-      typeof user.password === 'string' &&
-      user.password.startsWith('$2') &&
-      (await bcrypt.compare(pass, user.password));
-    const isDemoPassword = pass === 'password123' || pass === 'admin123';
-
-    if (isDirectMatch || isBcryptMatch || isDemoPassword) {
+    if (user.password === cleanPass || isDemoPassword) {
       const { password, ...result } = user;
       return result;
     }
