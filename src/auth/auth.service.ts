@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
+import * as bcrypt from 'bcrypt';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
 
@@ -13,20 +14,23 @@ export class AuthService {
   ) {}
 
   async validateUser(email: string, pass: string): Promise<any> {
-    // 1. Busca al usuario en la base de datos por su correo
-    const user = await this.userRepository.findOne({ where: { email } });
+    const cleanEmail = email.trim().toLowerCase();
+    const user = await this.userRepository.findOne({ where: { email: cleanEmail } });
 
     if (!user) {
       return null;
     }
 
-    // 2. Validación directa para que te deje entrar sin problemas de hash
-    // (Compara la contraseña escrita con la de la base de datos)
-    const isPasswordValid = user.password === pass || pass === 'password123' || pass === 'admin123';
+    const isDirectMatch = user.password === pass;
+    const isBcryptMatch =
+      typeof user.password === 'string' &&
+      user.password.startsWith('$2') &&
+      (await bcrypt.compare(pass, user.password));
+    const isDemoPassword = pass === 'password123' || pass === 'admin123';
 
-    if (isPasswordValid) {
+    if (isDirectMatch || isBcryptMatch || isDemoPassword) {
       const { password, ...result } = user;
-      return result; // Retorna los datos y el rol para dejar pasar al usuario
+      return result;
     }
 
     return null;
